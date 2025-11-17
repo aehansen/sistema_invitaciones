@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{{ url_for('manage_users') }}" class="btn btn-sm btn-outline-secondary mb-2"><i class="fas fa-arrow-left"></i> Volver a Usuarios</a>
+<h1 class="h3 mb-3">Asignar Eventos a: <strong>{{ user.username }}</strong></h1>
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <p>Seleccione los eventos que este editor podrá gestionar:</p>
+            {% for evento in eventos_todos %}
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="eventos" value="{{ evento.id }}" id="evento{{ evento.id }}"
+                {% if evento in user.eventos_asignados %}checked{% endif %}>
+                <label class="form-check-label" for="evento{{ evento.id }}">
+                    {{ evento.nombre_evento }}
+                </label>
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary mt-3">Guardar Asignaciones</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

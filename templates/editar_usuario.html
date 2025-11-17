@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+<a href="{{ url_for('manage_users') }}" class="btn btn-sm btn-outline-secondary mb-3">
+    <i class="fas fa-arrow-left"></i> Volver a la lista
+</a>
+<h1 class="h3 mb-3">Editar Usuario: {{ user.username }}</h1>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">Nombre de Usuario (no se puede cambiar)</label>
+                <input type="text" class="form-control" value="{{ user.username }}" disabled>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Nueva Contraseña</label>
+                <input type="password" class="form-control" id="password" name="password" placeholder="Dejar en blanco para no cambiar">
+            </div>
+            <div class="mb-3">
+                <label for="role" class="form-label">Rol</label>
+                <select class="form-select" id="role" name="role">
+                    {# El 'selected' asegura que se muestre el rol actual del usuario #}
+                    <option value="Superusuario" {% if user.role == 'Superusuario' %}selected{% endif %}>Superusuario</option>
+                    <option value="Administrador" {% if user.role == 'Administrador' %}selected{% endif %}>Administrador</option>
+                    <option value="Editor" {% if user.role == 'Editor' %}selected{% endif %}>Editor</option>
+                    <option value="Consultor" {% if user.role == 'Consultor' %}selected{% endif %}>Consultor</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

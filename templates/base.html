@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Invitaciones</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="icon" type="image/png" href="https://invitaciones.prefecturanaval.gob.ar/assets/images/favicon.png">
+    <style>
+        /* (CSS MODIFICADO) Se ajusta para que funcione con el nuevo layout */
+        body {
+            background-color: #f4f6f9;
+        }
+        #sidebarMenu {
+            background-color: #212529 !important; 
+            color: white;
+        }
+        .sidebar .nav-link {
+            color: #c2c7d0;
+        }
+        .sidebar .nav-link:hover {
+            color: #fff;
+            background-color: #494e53;
+        }
+        .sidebar .nav-link.active {
+            color: #fff;
+            font-weight: bold;
+        }
+        .navbar-custom {
+            background-color: #3c8dbc;
+        }
+        .content {
+            padding: 2em;
+        }
+        /* Media query para la barra lateral fija en pantallas grandes */
+        @media (min-width: 992px) {
+            .main-wrapper {
+                padding-left: 250px;
+            }
+            .sidebar-fixed {
+                width: 250px;
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                z-index: 1020;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="offcanvas-lg offcanvas-start sidebar p-3 d-flex flex-column sidebar-fixed" tabindex="-1" id="sidebarMenu">
+        <div>
+            <h5><i class="fas fa-user-circle"></i> {{ current_user.username }}</h5>
+            <h6 class="text-muted">{{ current_user.role }}</h6>
+        </div>
+        <hr class="bg-light">
+        <ul class="nav flex-column mb-auto">
+            <li class="nav-item">
+                <a class="nav-link {% if request.path == url_for('dashboard') %}active{% endif %}" href="{{ url_for('dashboard') }}"><i class="fas fa-home fa-fw me-2"></i>Inicio</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.path == url_for('escaner_qr') %}active{% endif %}" href="{{ url_for('escaner_qr') }}"><i class="fas fa-qrcode fa-fw me-2"></i>Escáner</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('gestionar_eventos') }}"><i class="fas fa-calendar-alt fa-fw me-2"></i>Eventos</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('busqueda_manual') }}"><i class="fas fa-search fa-fw me-2"></i>Búsqueda manual</a>
+            </li>
+            {% if current_user.role == 'Superusuario' %} {# <-- MODIFICADO #}
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('manage_users') }}"><i class="fas fa-users-cog fa-fw me-2"></i>Admin Usuarios</a>
+            </li>
+            {% endif %}
+        </ul>             
+        <hr class="bg-light">
+        <div>
+            <a class="nav-link" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt fa-fw me-2"></i>Cerrar Sesión</a>
+        </div>
+    </div>
+
+    <div class="main-wrapper">
+        <nav class="navbar navbar-expand-lg navbar-custom">
+            <div class="container-fluid">
+                <button class="btn btn-primary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <a class="navbar-brand ms-3" href="#">
+                    <img src="https://invitaciones.prefecturanaval.gob.ar/assets/images/logo.png" alt="Logo Prefectura" style="height: 40px;">
+                </a>
+            </div>
+        </nav>
+        <div class="content">
+            {# --- VVV AÑADIR ESTE BLOQUE VVV --- #}
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+            {% block content %}
+            {% endblock %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<a href="{{ url_for('gestionar_eventos') }}" class="btn btn-sm btn-outline-secondary mb-3">
+    <i class="fas fa-arrow-left"></i> Volver a Eventos
+</a>
+<h1 class="h3 mb-3">Editar Nombre del Evento</h1>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <div class="mb-3">
+                <label for="nombre_evento" class="form-label">Nombre del Evento</label>
+                <input type="text" class="form-control" id="nombre_evento" name="nombre_evento" value="{{ evento.nombre_evento }}" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

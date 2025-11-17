@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <a href="{{ url_for('detalle_evento', evento_id=invitado.evento_id) }}" class="btn btn-sm btn-outline-secondary mb-2">
+            <i class="fas fa-arrow-left"></i> Volver al Evento
+        </a>
+        <h1 class="h3">Editar Invitado</h1>
+        <p class="text-muted">Evento: {{ invitado.evento.nombre_evento }}</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Modificar datos de: {{ invitado.nombres }} {{ invitado.apellidos }}</h5>
+
+        <form method="post" action="{{ url_for('edit_invitado', invitado_id=invitado.id) }}" class="row g-3 align-items-end">
+            
+            <div class="col-md-4">
+                <label class="form-label">Apellidos</label>
+                <input type="text" class="form-control" name="apellidos" value="{{ invitado.apellidos }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Nombres</label>
+                <input type="text" class="form-control" name="nombres" value="{{ invitado.nombres }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Título</label>
+                <input type="text" class="form-control" name="titulo" value="{{ invitado.titulo or '' }}" placeholder="ej: PM (RE)">
+            </div>
+            
+            <div class="col-md-4">
+                <label class="form-label">Invita</label>
+                <input type="text" class="form-control" name="invita" value="{{ invitado.invita or '' }}" placeholder="ej: SGEN (RE)">
+            </div>
+            <div class="col-md-8">
+                <label class="form-label">Cargo o Función</label>
+                <input type="text" class="form-control" name="cargo_funcion" value="{{ invitado.cargo_funcion or '' }}">
+            </div>
+            
+            <div class="col-md-6">
+                <label class="form-label">Palco</label>
+                <input type="text" class="form-control" name="palco" value="{{ invitado.palco or '' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Estacionamiento</label>
+                <input type="text" class="form-control" name="estacionamiento" value="{{ invitado.estacionamiento or '' }}">
+            </div>
+            
+            <div class="col-12 d-flex align-items-end mt-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-save"></i> Guardar Cambios
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

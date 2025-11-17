@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <a href="{{ url_for('gestionar_eventos') }}" class="btn btn-sm btn-outline-secondary mb-2">
+            <i class="fas fa-arrow-left"></i> Volver a Eventos
+        </a>
+        <h1 class="h3">Evento: {{ evento.nombre_evento }}</h1>
+    </div>
+    {% if current_user.role in ['Superusuario', 'Administrador', 'Editor'] %}
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('upload_masivo', evento_id=evento.id) }}" class="btn btn-info">
+            <i class="fas fa-file-upload"></i> Carga Masiva
+        </a>
+        
+        {# --- VVV AÑADIR ESTOS DOS BOTONES VVV --- #}
+        <a href="{{ url_for('descargar_invitaciones_zip', evento_id=evento.id) }}" class="btn btn-dark">
+            <i class="fas fa-file-archive"></i> Descargar Invitaciones (.zip)
+        </a>
+        <a href="{{ url_for('exportar_asistencia_excel', evento_id=evento.id) }}" class="btn btn-success">
+            <i class="fas fa-file-excel"></i> Exportar a Excel
+        </a>
+        {# --- ^^^ FIN DE LOS BOTONES AÑADIDOS ^^^ --- #}
+    </div>
+    {% endif %}
+</div>
+
+{% if current_user.role in ['Administrador', 'Editor'] %}
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Agregar Invitado al Evento</h5>
+        <form method="post" action="{{ url_for('detalle_evento', evento_id=evento.id) }}" class="row g-3 mb-4 align-items-end">
+            <div class="col-md-4"><label class="form-label">Apellidos</label><input type="text" class="form-control" name="apellidos" required></div>
+            <div class="col-md-4"><label class="form-label">Nombres</label><input type="text" class="form-control" name="nombres" required></div>
+            <div class="col-md-4"><label class="form-label">Título</label><input type="text" class="form-control" name="titulo" placeholder="ej: PM (RE)"></div>
+            <div class="col-md-4"><label class="form-label">Invita</label><input type="text" class="form-control" name="invita" placeholder="ej: SGEN (RE)"></div>
+            <div class="col-md-8"><label class="form-label">Cargo o Función</label><input type="text" class="form-control" name="cargo_funcion"></div>
+            <div class="col-md-6"><label class="form-label">Palco</label><input type="text" class="form-control" name="palco"></div>
+            <div class="col-md-6"><label class="form-label">Estacionamiento</label><input type="text" class="form-control" name="estacionamiento"></div>
+            <div class="col-12 d-flex align-items-end">
+                <button type="submit" class="btn btn-success w-100">Agregar Invitado</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<hr>
+        
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">Búsqueda y Filtros</h5>
+        <form method="GET" action="{{ url_for('detalle_evento', evento_id=evento.id) }}">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-6">
+                    <label class="form-label">Buscar por Nombre o Apellido</label>
+                    <input type="text" name="q" class="form-control" value="{{ search_query or '' }}">
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label">Palco</label>
+                    <select name="palco" class="form-select">
+                        <option value="">-- Todos --</option>
+                        {% for palco in distinct_palcos %}
+                        <option value="{{ palco }}" {% if current_filters.palco == palco %}selected{% endif %}>{{ palco }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label">Estacionamiento</label>
+                    <select name="estacionamiento" class="form-select">
+                        <option value="">-- Todos --</option>
+                        {% for est in distinct_estacionamientos %}
+                        <option value="{{ est }}" {% if current_filters.estacionamiento == est %}selected{% endif %}>{{ est }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label">Estado de Ingreso</label>
+                    <select name="estado" class="form-select">
+                        <option value="">-- Todos --</option>
+                        <option value="ingresaron" {% if current_filters.estado == 'ingresaron' %}selected{% endif %}>Ingresaron</option>
+                        <option value="en_espera" {% if current_filters.estado == 'en_espera' %}selected{% endif %}>En espera</option>
+                    </select>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-filter"></i> Filtrar</button>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <a href="{{ url_for('detalle_evento', evento_id=evento.id) }}" class="btn btn-secondary w-100"><i class="fas fa-eraser"></i> Limpiar</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover mt-3">
+        <thead class="table-light">
+            <tr>
+                <th>Apellidos y Nombres</th>
+                <th>Título</th>
+                <th>Palco</th>
+                <th>Estacionamiento</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for invitado in invitados.items %}
+            <tr>
+                <td>{{ invitado.apellidos }}, {{ invitado.nombres }}</td>
+                <td>{{ invitado.titulo }}</td>
+                <td>{{ invitado.palco }}</td>
+                <td>{{ invitado.estacionamiento }}</td>
+                <td>
+                    <a href="{{ url_for('generar_invitacion', invitado_id=invitado.id) }}" target="_blank" class="btn btn-info btn-sm" title="Descargar Invitación">
+                        <i class="fas fa-download"></i>
+                    </a>
+                    {% if current_user.role in ['Administrador', 'Editor'] %}
+                    <a href="{{ url_for('edit_invitado', invitado_id=invitado.id) }}" class="btn btn-warning btn-sm" title="Editar">
+                        <i class="fas fa-pencil-alt"></i>
+                    </a>
+                    <form action="{{ url_for('delete_invitado', invitado_id=invitado.id) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Estás seguro de que deseas eliminar a este invitado?');">
+                        <button type="submit" class="btn btn-danger btn-sm" title="Eliminar">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center">No hay invitados en este evento todavía.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="d-flex justify-content-center mt-4">
+    <nav aria-label="Paginación de invitados">
+        <ul class="pagination">
+            <li class="page-item {% if not invitados.has_prev %}disabled{% endif %}">
+                <a class="page-link" href="{{ url_for('detalle_evento', evento_id=evento.id, q=search_query, palco=current_filters.palco, estacionamiento=current_filters.estacionamiento, estado=current_filters.estado, page=invitados.prev_num) }}">Anterior</a>
+            </li>
+
+            {% for page_num in invitados.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page_num %}
+                    <li class="page-item {% if invitados.page == page_num %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('detalle_evento', evento_id=evento.id, q=search_query, palco=current_filters.palco, estacionamiento=current_filters.estacionamiento, estado=current_filters.estado, page=page_num) }}">{{ page_num }}</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+            {% endfor %}
+
+            <li class="page-item {% if not invitados.has_next %}disabled{% endif %}">
+                <a class="page-link" href="{{ url_for('detalle_evento', evento_id=evento.id, q=search_query, palco=current_filters.palco, estacionamiento=current_filters.estacionamiento, estado=current_filters.estado, page=invitados.next_num) }}">Siguiente</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+{% endblock %}

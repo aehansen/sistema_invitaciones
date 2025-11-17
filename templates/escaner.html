@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="h3 mb-3">Escáner de Códigos QR</h1>
+
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card">
+            <div class="card-body text-center">
+                <div id="reader" style="width: 100%;"></div>
+                <div id="result" class="mt-4">
+                    <p class="text-muted">Apunte la cámara al código QR de la invitación.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', (event) => {
+    const resultContainer = document.getElementById('result');
+
+    function onScanSuccess(decodedText, decodedResult) {
+        // Pausamos el escáner para evitar múltiples lecturas
+        html5QrcodeScanner.pause();
+        
+        resultContainer.innerHTML = `
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Verificando...</span>
+            </div>
+            <p class="mt-2">Verificando...</p>`;
+
+        // Enviamos el resultado al servidor
+        fetch("{{ url_for('verificar_qr_con_escaner') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ qr_url: decodedText }),
+        })
+        .then(response => response.json())
+        .then(data => {
+            let alertClass = '';
+            let icon = '';
+            let content = `<h5>${data.message}</h5>`;
+
+            if (data.status === 'success') {
+                alertClass = 'alert-success';
+                icon = '<i class="fas fa-check-circle fa-2x mb-2"></i>';
+                content += `<p><strong>Nombre:</strong> ${data.nombre}<br><strong>Cargo:</strong> ${data.cargo}</p>`;
+            } else if (data.status === 'warning') {
+                alertClass = 'alert-warning';
+                icon = '<i class="fas fa-exclamation-triangle fa-2x mb-2"></i>';
+                content += `<p><strong>Nombre:</strong> ${data.nombre}<br><strong>Registrado el:</strong> ${data.fecha}</p>`;
+            } else {
+                alertClass = 'alert-danger';
+                icon = '<i class="fas fa-times-circle fa-2x mb-2"></i>';
+            }
+            
+            resultContainer.innerHTML = `
+                <div class="alert ${alertClass}">
+                    ${icon}
+                    ${content}
+                </div>`;
+            
+            // Reanudamos el escáner después de 3 segundos
+            setTimeout(() => {
+                resultContainer.innerHTML = '<p class="text-muted">Listo para escanear el siguiente código.</p>';
+                html5QrcodeScanner.resume();
+            }, 3000);
+        })
+        .catch((error) => {
+            console.error('Error:', error);
+            resultContainer.innerHTML = `<div class="alert alert-danger">Error al conectar con el servidor.</div>`;
+            // Reanudamos el escáner si hay un error de red
+            setTimeout(() => html5QrcodeScanner.resume(), 3000);
+        });
+    }
+
+    // Creamos la instancia del escáner
+    let html5QrcodeScanner = new Html5QrcodeScanner(
+        "reader",
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        /* verbose= */ false);
+    
+    // Renderizamos el escáner
+    html5QrcodeScanner.render(onScanSuccess);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">Gestión de Eventos</h1>
+</div>
+
+{% if current_user.role in ['Administrador', 'Editor'] %}
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Crear Nuevo Evento</h5>
+        <form method="post" action="{{ url_for('gestionar_eventos') }}">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-8">
+                    <label class="form-label">Nombre del Evento</label>
+                    <input type="text" class="form-control" name="nombre_evento" required>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-plus"></i> Crear Evento
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Eventos Creados</h5>
+        
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre del Evento</th>
+                        <th>Nº de Invitados</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for evento in eventos %}
+                    <tr>
+                        <td>{{ evento.id }}</td>
+                        <td>{{ evento.nombre_evento }}</td>
+                        <td><span class="badge bg-secondary">{{ evento.invitados|length }}</span></td>
+                        <td>
+                            <a href="{{ url_for('detalle_evento', evento_id=evento.id) }}" class="btn btn-primary btn-sm" title="Gestionar Invitados">
+                                <i class="fas fa-users"></i> Gestionar
+                            </a>
+                            {% if current_user.role in ['Administrador', 'Editor'] %}
+                            <a href="{{ url_for('edit_evento', evento_id=evento.id) }}" class="btn btn-warning btn-sm" title="Editar Evento">
+                                <i class="fas fa-pencil-alt"></i> Editar
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center">Aún no se han creado eventos.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        </div>
+</div>
+{% endblock %}

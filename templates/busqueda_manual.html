@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">Búsqueda Manual de Invitados</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Consultar Asistente</h5>        
+        <form method="GET" action="{{ url_for('busqueda_manual') }}" class="card p-3">
+            <div class="row g-3">
+                <div class="col-md-12">
+                    <label class="form-label">1. Seleccione un Evento</label>
+                    <select name="evento_id" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Primero elija un evento --</option>
+                        {% for evento in eventos %}
+                        <option value="{{ evento.id }}" {% if selected_evento_id == evento.id %}selected{% endif %}>{{ evento.nombre_evento }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                {% if selected_evento_id %}
+                <div class="col-md-4">
+                    <label class="form-label">2. Buscar por Nombre</label>
+                    <input type="text" name="q" class="form-control" placeholder="Nombre o Apellido..." value="{{ search_query or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">3. Filtrar por Palco</label>
+                    <select name="palco" class="form-select">
+                        <option value="">-- Todos --</option>
+                        {% for p in distinct_palcos %}
+                        <option value="{{ p }}" {% if current_filters.palco == p %}selected{% endif %}>{{ p }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">4. Filtrar por Estacionamiento</label>
+                    <select name="estacionamiento" class="form-select">
+                        <option value="">-- Todos --</option>
+                        {% for e in distinct_estacionamientos %}
+                        <option value="{{ e }}" {% if current_filters.estacionamiento == e %}selected{% endif %}>{{ e }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i> Buscar / Filtrar</button>
+                </div>
+                <div class="col-md-6">
+                    <a href="{{ url_for('busqueda_manual') }}" class="btn btn-secondary w-100"><i class="fas fa-eraser"></i> Limpiar todo</a>
+                </div>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if request.method == 'POST' %}
+<div class="card mt-4">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Resultados de la Búsqueda</h5>
+        
+        {% if resultados %}
+        <div class="alert alert-info">
+            <strong>{{ resultados|length }}</strong> resultado(s) encontrado(s) para "<strong>{{ search_query }}</strong>".
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Apellidos y Nombres</th>
+                        <th>Palco / Estac.</th>
+                        <th>Estado del Ingreso</th>
+                        <th class="text-center">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for invitado in resultados %}
+                    <tr class="{{ 'table-secondary text-muted' if invitado.fecha_ingreso else '' }}">
+                        <td>
+                            <strong>{{ invitado.apellidos }}, {{ invitado.nombres }}</strong><br>
+                            <small>{{ invitado.titulo or '' }}</small>
+                        </td>
+                        <td>
+                            <strong>Palco:</strong> {{ invitado.palco or 'N/A' }}<br>
+                            <strong>Est.:</strong> {{ invitado.estacionamiento or 'N/A' }}
+                        </td>
+                        <td>
+                            {% if invitado.fecha_ingreso %}
+                                <span class="badge bg-success"><i class="fas fa-check-circle"></i> Ingresó</span>
+                                <br>
+                                <small>{{ invitado.fecha_ingreso.strftime('%d/%m/%Y %H:%M') }} hs</small>
+                            {% else %}
+                                <span class="badge bg-warning text-dark"><i class="fas fa-clock"></i> En espera</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if not invitado.fecha_ingreso %}
+                                <form action="{{ url_for('registrar_asistencia', invitado_id=invitado.id) }}" method="POST">
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-user-check"></i> Registrar Ingreso
+                                    </button>
+                                </form>
+                            {% else %}
+                                <button type="button" class="btn btn-secondary" disabled>Ingreso Confirmado</button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-warning">
+            No se encontraron invitados que coincidan con "<strong>{{ search_query }}</strong>" en el evento seleccionado.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
